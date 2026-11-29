@@ -1,9 +1,5 @@
 import java.util.ArrayList;
 
-import dayplanner.HomeActivity;
-import dayplanner.OtherActivity;
-import dayplanner.SchoolActivity;
-
 /**
  * Represents a basic activity. Tracks title, start times, end times, and comments for each activity.
  * @author Jamie Boseley
