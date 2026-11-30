@@ -191,7 +191,7 @@ public abstract class Activity
      * @param inputString as a String
      * @return A String containing the formatted activity
      */
-    public static Activity parse(String inputString)
+    public static Activity parse(String inputString) throws InvalidActivityException
     {
         // Split each line for the different properties
         String[] rawSplit = inputString.split("\""); // Each property is now at an odd index
@@ -216,10 +216,17 @@ public abstract class Activity
         catch (IndexOutOfBoundsException e) {}
 
         // Parse time
-        Time startTime = Time.parse(properties.get(2));
-        Time endTime = Time.parse(properties.get(3));
-
-        if (startTime == null || endTime == null) return null;
+        Time startTime = null;
+        Time endTime = null;
+        try
+        {
+            startTime = Time.parse(properties.get(2));
+            endTime = Time.parse(properties.get(3));
+        }
+        catch (InvalidTimeException e) 
+        {
+            throw new InvalidActivityException(e.getMessage());
+        }
 
         // Create activity // TODO: Update parse section with exception changes
         if (properties.get(0).equals("home")) return new HomeActivity(title, startTime, endTime, comment);
