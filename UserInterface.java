@@ -1,4 +1,8 @@
+import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import java.awt.BorderLayout;
@@ -15,14 +19,18 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.border.Border;
+import javax.swing.JComboBox;
+import java.awt.Component;
 
 import java.awt.CardLayout;
 
 public class UserInterface extends JFrame
 {
     // Dimensions in pixels
-    public static final int WIDTH = 600; // TODO: Change dimensions?
-    public static final int HEIGHT = 400;
+    public static final int WIDTH = 500; // TODO: Change dimensions?
+    public static final int HEIGHT = 600;
     private JPanel mainPanel;
     private CardLayout cardLayout;
     private JPanel initialInterface;
@@ -45,7 +53,7 @@ public class UserInterface extends JFrame
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
         initialInterface = new JPanel(new BorderLayout());
-        addActivityInterface = new JPanel(new GridLayout(2, 1));
+        addActivityInterface = new JPanel(new BorderLayout());
         searchActivityInterface = new JPanel();
 
         // Set close option
@@ -122,17 +130,104 @@ public class UserInterface extends JFrame
     private void createAddInterface()
     {
         // Parition top and bottom halves
-        JPanel topPartition = new JPanel();
+        JPanel topPartition = new JPanel(new BorderLayout());
         JPanel outputPanel = new JPanel(new BorderLayout());
-        addActivityInterface.add(topPartition);
+
+        // Create input field
+        JPanel masterInputPanel = new JPanel(new BorderLayout());
+        JPanel inputFieldPanel = new JPanel();
+        inputFieldPanel.setLayout(new BoxLayout(inputFieldPanel, BoxLayout.Y_AXIS));
+
+        // Create prompt label
+        JLabel addPromptLabel = new JLabel("Adding an activity:");
+        masterInputPanel.add(addPromptLabel, BorderLayout.NORTH);
+
+        // Add padding to input panel
+        JPanel leftPadding = new JPanel();
+        masterInputPanel.add(leftPadding, BorderLayout.WEST);
+
+        // Create and add type panel for input field
+        JPanel typePanel = new JPanel(new BorderLayout());
+        JLabel typeLabel = new JLabel("Type:");
+        typeLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
+        String[] options = {"Home", "School", "Other"};
+        JComboBox<String> typeOptions = new JComboBox<>(options);
+        typePanel.add(typeLabel, BorderLayout.WEST);
+        typePanel.add(typeOptions, BorderLayout.CENTER);
+        inputFieldPanel.add(typePanel);
+
+        // Create and add title panel for input field
+        JPanel titlePanel = new JPanel(new BorderLayout());
+        JLabel titleLabel = new JLabel("Title:");
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
+        JTextField titleField = new JTextField();
+        titlePanel.add(titleLabel, BorderLayout.WEST);
+        titlePanel.add(titleField, BorderLayout.CENTER);
+        inputFieldPanel.add(titlePanel);
+
+        // Create and add start time panel for input field
+        JPanel startTimePanel = new JPanel(new GridLayout(2, 1));
+        JLabel startTimeLabel = new JLabel("Starting time (year, month, day, hour, minute):");
+        JTextField startTimeField = new JTextField();
+        startTimePanel.add(startTimeLabel);
+        startTimePanel.add(startTimeField);
+        inputFieldPanel.add(startTimePanel);
+
+        // Create and add end time panel for input field
+        JPanel endTimePanel = new JPanel(new GridLayout(2, 1));
+        JLabel endTimeLabel = new JLabel("Ending time (year, month, day, hour, minute):");
+        JTextField endTimeField = new JTextField();
+        endTimePanel.add(endTimeLabel);
+        endTimePanel.add(endTimeField);
+        inputFieldPanel.add(endTimePanel);
+
+        // Create and add comment panel for input field
+        JPanel commentPanel = new JPanel(new BorderLayout());
+        JLabel commentLabel = new JLabel("Comment:");
+        commentLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
+        JTextField commentField = new JTextField();
+        commentPanel.add(commentLabel, BorderLayout.WEST);
+        commentPanel.add(commentField, BorderLayout.CENTER);
+        inputFieldPanel.add(commentPanel);
+        
+        // Create and add location panel for input field
+        JPanel locationPanel = new JPanel(new BorderLayout());
+        JLabel locationLabel = new JLabel("Location:");
+        locationLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
+        JTextField locationField = new JTextField();
+        locationPanel.add(locationLabel, BorderLayout.WEST);
+        locationPanel.add(locationField, BorderLayout.CENTER);
+        inputFieldPanel.add(locationPanel);
+
+        // Add control panel
+        JPanel controlPanel = new JPanel(new BorderLayout());
+        JButton resetButton = new JButton("Reset");
+        JButton addButton = new JButton("Add");
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+        resetButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        addButton.setAlignmentX(Component.CENTER_ALIGNMENT);        
+        buttonPanel.add(resetButton);
+        buttonPanel.add(Box.createVerticalStrut(40));
+        buttonPanel.add(addButton);
+        controlPanel.add(buttonPanel);
+
 
         // Add output field
         JLabel outputHeading = new JLabel("Messages:");
         JTextArea outputField = new JTextArea();
+        outputField.setEditable(false);
         outputPanel.add(outputHeading, BorderLayout.NORTH);
         outputPanel.add(outputField, BorderLayout.CENTER);
-        outputPanel.setSize(new Dimension(400, 400));
-        addActivityInterface.add(outputPanel);
+
+        // Set border around edges
+        addActivityInterface.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        masterInputPanel.add(inputFieldPanel, BorderLayout.CENTER);
+        topPartition.add(masterInputPanel, BorderLayout.CENTER);
+        topPartition.add(controlPanel, BorderLayout.EAST);
+        addActivityInterface.add(topPartition, BorderLayout.NORTH);
+        addActivityInterface.add(outputPanel, BorderLayout.CENTER);
     }
 
     private class AddListener implements ActionListener
