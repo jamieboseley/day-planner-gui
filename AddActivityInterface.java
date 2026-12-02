@@ -1,4 +1,8 @@
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+
 import java.awt.Dimension;
 
 public class AddActivityInterface extends JFrame
@@ -14,5 +18,6 @@ public class AddActivityInterface extends JFrame
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(new Dimension(WIDTH, HEIGHT));
         setVisible(true);
+
     }
 }
