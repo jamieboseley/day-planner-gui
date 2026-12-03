@@ -7,11 +7,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.awt.LayoutManager;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import javax.swing.JMenu;
@@ -20,8 +17,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.border.Border;
-import javax.swing.JComboBox;
 import java.awt.Component;
 
 import java.awt.CardLayout;
@@ -29,13 +24,28 @@ import java.awt.CardLayout;
 public class UserInterface extends JFrame
 {
     // Dimensions in pixels
-    public static final int WIDTH = 500; // TODO: Change dimensions?
-    public static final int HEIGHT = 600;
+    public static final int WIDTH = 600; // TODO: Change dimensions?
+    public static final int HEIGHT = 500;
+
+    // Interfaces
     private JPanel mainPanel;
     private CardLayout cardLayout;
     private JPanel initialInterface;
     private JPanel addActivityInterface;
     private JPanel searchActivityInterface;
+
+    // Add interface components that need to be interact with listeners
+    JComboBox<String> typeOptions;
+    JTextField titleField;
+    JTextField startTimeField;
+    JTextField endTimeField;
+    JTextField commentField;
+    JTextField locationField;
+    JPanel locationPanel;
+    JTextArea outputField;
+
+    // Day Planner
+    private DayPlanner planner;
     
     // TODO: For testing!!!
     public static void main(String[] args)
@@ -48,6 +58,9 @@ public class UserInterface extends JFrame
         // Create JFrame with title
         super("DayPlanner");
         setSize(new Dimension(WIDTH, HEIGHT));
+
+        // Initialize day planner
+        planner = new DayPlanner();
 
         // Initalize interfaces
         cardLayout = new CardLayout();
@@ -88,9 +101,27 @@ public class UserInterface extends JFrame
         JMenuItem quitChoice = new JMenuItem("Quit");
 
         // Create action listeners
-        addChoice.addActionListener(new AddListener());
-        searchChoice.addActionListener(new SearchListener());
-        quitChoice.addActionListener(new QuitListener());
+        addChoice.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent e)
+            {
+                cardLayout.show(mainPanel, "ADD");
+            }
+        });
+        searchChoice.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent e)
+            {
+                cardLayout.show(mainPanel, "SEARCH");
+            }
+        });
+        quitChoice.addActionListener(new ActionListener()
+        {
+            public void actionPerformed(ActionEvent e)
+            {
+                System.exit(0);
+            }
+        });
 
         // Add to menu and add to menubar
         topMenu.add(addChoice);
@@ -131,6 +162,7 @@ public class UserInterface extends JFrame
     {
         // Parition top and bottom halves
         JPanel topPartition = new JPanel(new BorderLayout());
+        //topPartition.setPreferredSize(new Dimension(0, 300));
         JPanel outputPanel = new JPanel(new BorderLayout());
 
         // Create input field
@@ -143,79 +175,102 @@ public class UserInterface extends JFrame
         masterInputPanel.add(addPromptLabel, BorderLayout.NORTH);
 
         // Add padding to input panel
-        JPanel leftPadding = new JPanel();
-        masterInputPanel.add(leftPadding, BorderLayout.WEST);
+        masterInputPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         // Create and add type panel for input field
         JPanel typePanel = new JPanel(new BorderLayout());
         JLabel typeLabel = new JLabel("Type:");
         typeLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
         String[] options = {"Home", "School", "Other"};
-        JComboBox<String> typeOptions = new JComboBox<>(options);
+        typeOptions = new JComboBox<>(options);
+        typeOptions.setSelectedIndex(0);
         typePanel.add(typeLabel, BorderLayout.WEST);
         typePanel.add(typeOptions, BorderLayout.CENTER);
         inputFieldPanel.add(typePanel);
+        inputFieldPanel.add(Box.createVerticalStrut(10));
 
         // Create and add title panel for input field
         JPanel titlePanel = new JPanel(new BorderLayout());
         JLabel titleLabel = new JLabel("Title:");
         titleLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
-        JTextField titleField = new JTextField();
+        titleField = new JTextField();
         titlePanel.add(titleLabel, BorderLayout.WEST);
         titlePanel.add(titleField, BorderLayout.CENTER);
         inputFieldPanel.add(titlePanel);
+        inputFieldPanel.add(Box.createVerticalStrut(10));
+
 
         // Create and add start time panel for input field
         JPanel startTimePanel = new JPanel(new GridLayout(2, 1));
         JLabel startTimeLabel = new JLabel("Starting time (year, month, day, hour, minute):");
-        JTextField startTimeField = new JTextField();
+        startTimeField = new JTextField();
         startTimePanel.add(startTimeLabel);
         startTimePanel.add(startTimeField);
         inputFieldPanel.add(startTimePanel);
+        inputFieldPanel.add(Box.createVerticalStrut(10));
+
 
         // Create and add end time panel for input field
         JPanel endTimePanel = new JPanel(new GridLayout(2, 1));
         JLabel endTimeLabel = new JLabel("Ending time (year, month, day, hour, minute):");
-        JTextField endTimeField = new JTextField();
+        endTimeField = new JTextField();
         endTimePanel.add(endTimeLabel);
         endTimePanel.add(endTimeField);
         inputFieldPanel.add(endTimePanel);
+        inputFieldPanel.add(Box.createVerticalStrut(10));
 
         // Create and add comment panel for input field
         JPanel commentPanel = new JPanel(new BorderLayout());
         JLabel commentLabel = new JLabel("Comment:");
         commentLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
-        JTextField commentField = new JTextField();
+        commentField = new JTextField();
         commentPanel.add(commentLabel, BorderLayout.WEST);
         commentPanel.add(commentField, BorderLayout.CENTER);
         inputFieldPanel.add(commentPanel);
+        inputFieldPanel.add(Box.createVerticalStrut(10));
         
         // Create and add location panel for input field
-        JPanel locationPanel = new JPanel(new BorderLayout());
+        locationPanel = new JPanel(new BorderLayout());
         JLabel locationLabel = new JLabel("Location:");
         locationLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
-        JTextField locationField = new JTextField();
+        locationField = new JTextField();
         locationPanel.add(locationLabel, BorderLayout.WEST);
         locationPanel.add(locationField, BorderLayout.CENTER);
+        locationPanel.setVisible(false); // Start not visible
         inputFieldPanel.add(locationPanel);
+
+        // Listener after initalization
+        typeOptions.addActionListener(new TypeListener());
 
         // Add control panel
         JPanel controlPanel = new JPanel(new BorderLayout());
         JButton resetButton = new JButton("Reset");
         JButton addButton = new JButton("Add");
+        addButton.addActionListener(new AddButtonListener());
+        controlPanel.setPreferredSize(new Dimension(120, 0));
+        resetButton.addActionListener(new ResetButtonListener());
+        Dimension buttonSize = new Dimension(80, 30);
+        resetButton.setPreferredSize(buttonSize);
+        resetButton.setMinimumSize(buttonSize);
+        resetButton.setMaximumSize(buttonSize);
+        addButton.setPreferredSize(buttonSize);
+        addButton.setMinimumSize(buttonSize);
+        addButton.setMaximumSize(buttonSize);
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
         resetButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        addButton.setAlignmentX(Component.CENTER_ALIGNMENT);        
+        addButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        buttonPanel.add(Box.createVerticalGlue());
         buttonPanel.add(resetButton);
         buttonPanel.add(Box.createVerticalStrut(40));
         buttonPanel.add(addButton);
-        controlPanel.add(buttonPanel);
+        buttonPanel.add(Box.createVerticalGlue());
+        controlPanel.add(buttonPanel, BorderLayout.CENTER);
 
 
         // Add output field
-        JLabel outputHeading = new JLabel("Messages:");
-        JTextArea outputField = new JTextArea();
+        JLabel outputHeading = new JLabel("Messages:"); // TODO: Add scroll bar
+        outputField = new JTextArea();
         outputField.setEditable(false);
         outputPanel.add(outputHeading, BorderLayout.NORTH);
         outputPanel.add(outputField, BorderLayout.CENTER);
@@ -230,27 +285,93 @@ public class UserInterface extends JFrame
         addActivityInterface.add(outputPanel, BorderLayout.CENTER);
     }
 
-    private class AddListener implements ActionListener
+    private class ResetButtonListener implements ActionListener
     {
         public void actionPerformed(ActionEvent e)
         {
-            cardLayout.show(mainPanel, "ADD");
+            // Clears all fields and sets default indexes
+            typeOptions.setSelectedIndex(0);
+            titleField.setText("");
+            startTimeField.setText("");
+            endTimeField.setText("");
+            commentField.setText("");
+            locationField.setText("");
         }
     }
 
-    private class SearchListener implements ActionListener
+    private class AddButtonListener implements ActionListener
     {
         public void actionPerformed(ActionEvent e)
         {
-            cardLayout.show(mainPanel, "SEARCH");
+            // Clear output
+            outputField.setText("");
+
+            // Get all field values
+            String type = String.valueOf(typeOptions.getSelectedItem());
+            String title = titleField.getText();
+            String startTimeString = startTimeField.getText();
+            String endTimeString = endTimeField.getText();
+            String comment = commentField.getText();
+            String location = null;
+            if (type.equals("Other")) 
+            {
+                location = locationField.getText();
+            }
+
+            // Attempt to create time
+            Time startTime = null; Time endTime = null;
+            try
+            {
+                startTime = Time.getTime(startTimeString);
+                endTime = Time.getTime(endTimeString);
+            }
+            catch (InvalidTimeException timeExceptionThrown)
+            {
+                outputField.setText(timeExceptionThrown.getMessage());
+                return;
+            }
+            
+            
+            // Attempt to create new activity
+            Activity activityToAdd = null;
+            try
+            {
+                if (type.equals("Home")) activityToAdd = new HomeActivity(title, startTime, endTime, comment);
+                else if (type.equals("School")) activityToAdd = new SchoolActivity(title, startTime, endTime, comment);
+                else activityToAdd = new OtherActivity(title, startTime, endTime, comment, location);
+            }
+            catch (InvalidActivityException activityExceptionThrown)
+            {
+                outputField.setText(activityExceptionThrown.getMessage());
+                return;
+            }
+
+            // Attempt to add activity to day planner
+            try
+            {
+                planner.addActivity(activityToAdd);
+            }
+            catch (InvalidActivityException plannerExceptionThrown)
+            {
+                outputField.setText(plannerExceptionThrown.getMessage());
+                return;
+            }
+
+            // Activity was successfully added to planner
+            outputField.setText("Activity was succesfully added to planner!");
         }
     }
 
-    private class QuitListener implements ActionListener
+    private class TypeListener implements ActionListener
     {
         public void actionPerformed(ActionEvent e)
         {
-            System.exit(0);
+            // Check whether other location is selected
+            int i = typeOptions.getSelectedIndex();
+
+            if (i == 2) locationPanel.setVisible(true);
+            else locationPanel.setVisible(false);
+            
         }
     }
 }

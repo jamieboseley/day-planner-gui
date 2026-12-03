@@ -284,6 +284,48 @@ public class Time
         return new Time(year, month, day, hour, minute);
     }
 
+    // TODO: Add header & check 
+    public static Time getTime(String timeString) throws InvalidTimeException
+    {
+        // Split date and time
+        String[] timeSplit = timeString.split(",");
+        if (timeSplit.length != 2)
+        {
+            throw new InvalidTimeException("Invalid time format. Expected: <year/month/day, hour:minute>.");
+        }
+        String dateString = timeSplit[0].trim();
+        String hmString = timeSplit[1].trim();
+
+        // Split date and time string
+        String[] dateSplit = dateString.split("/");
+        String[] hmSplit = hmString.split(":");
+        if (dateSplit.length != 3 || hmSplit.length != 2)
+        {
+            throw new InvalidTimeException("Invalid time format. Expected: <year/month/day, hour:minute>.");
+        }
+
+        // Parse values
+        int year; int month; int day; int hour; int minute;
+        if (dateSplit[0].trim().matches("[0-9]+") && dateSplit[1].trim().matches("[0-9]+") && dateSplit[2].trim().matches("[0-9]+") && hmSplit[0].trim().matches("[0-9]+") && hmSplit[1].trim().matches("[0-9]+"))
+        {
+            year = Integer.parseInt(dateSplit[0]);
+            month = Integer.parseInt(dateSplit[1]);
+            day = Integer.parseInt(dateSplit[2]);
+            hour = Integer.parseInt(hmSplit[0]);
+            minute = Integer.parseInt(hmSplit[1]);
+        }
+        else
+        {
+            throw new InvalidTimeException("Invalid time format. Expected: <year/month/day, hour:minute>.");
+        }
+
+        // Create time instance
+        Time time = new Time(year, month, day, hour, minute);
+
+        return time;
+    }
+
+
     /**
      * Converts a time to a formatted string
      * @return A String containing the formatted time
