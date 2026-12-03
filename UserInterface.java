@@ -15,6 +15,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.awt.Component;
@@ -44,6 +45,13 @@ public class UserInterface extends JFrame
     JPanel locationPanel;
     JTextArea outputField;
 
+    // Search interface components that need to interact with listeners
+    JComboBox<String> typeSearchOptions;
+    JTextField titleSearchField;
+    JTextField startTimeSearchField;
+    JTextField endTimeSearchField;
+    JTextArea searchResultField;
+
     // Day Planner
     private DayPlanner planner;
     
@@ -67,7 +75,7 @@ public class UserInterface extends JFrame
         mainPanel = new JPanel(cardLayout);
         initialInterface = new JPanel(new BorderLayout());
         addActivityInterface = new JPanel(new BorderLayout());
-        searchActivityInterface = new JPanel();
+        searchActivityInterface = new JPanel(new BorderLayout());
 
         // Set close option
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -78,6 +86,7 @@ public class UserInterface extends JFrame
         // Create interfaces
         createInitalInterface();
         createAddInterface();
+        createSearchInterface();
 
         // Add interfaces
         mainPanel.add(initialInterface, "INITIAL");
@@ -88,7 +97,7 @@ public class UserInterface extends JFrame
         add(mainPanel, BorderLayout.CENTER);
         cardLayout.show(mainPanel, "INITIAL");
 
-        setVisible(true);;
+        setVisible(true);
     }
 
     private void addMenuBar()
@@ -119,7 +128,7 @@ public class UserInterface extends JFrame
         {
             public void actionPerformed(ActionEvent e)
             {
-                System.exit(0);
+                System.exit(0); // Add File saving capabilities
             }
         });
 
@@ -162,7 +171,6 @@ public class UserInterface extends JFrame
     {
         // Parition top and bottom halves
         JPanel topPartition = new JPanel(new BorderLayout());
-        //topPartition.setPreferredSize(new Dimension(0, 300));
         JPanel outputPanel = new JPanel(new BorderLayout());
 
         // Create input field
@@ -269,11 +277,14 @@ public class UserInterface extends JFrame
 
 
         // Add output field
-        JLabel outputHeading = new JLabel("Messages:"); // TODO: Add scroll bar
+        JLabel outputHeading = new JLabel("Messages:");
         outputField = new JTextArea();
         outputField.setEditable(false);
+        JScrollPane scrolledOutputField = new JScrollPane(outputField);
+        scrolledOutputField.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrolledOutputField.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         outputPanel.add(outputHeading, BorderLayout.NORTH);
-        outputPanel.add(outputField, BorderLayout.CENTER);
+        outputPanel.add(scrolledOutputField, BorderLayout.CENTER);
 
         // Set border around edges
         addActivityInterface.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -283,6 +294,110 @@ public class UserInterface extends JFrame
         topPartition.add(controlPanel, BorderLayout.EAST);
         addActivityInterface.add(topPartition, BorderLayout.NORTH);
         addActivityInterface.add(outputPanel, BorderLayout.CENTER);
+    }
+
+    private void createSearchInterface()
+    {
+        // Parition top and bottom halves
+        JPanel topSearchPartition = new JPanel(new BorderLayout());
+        JPanel resultsPanel = new JPanel(new BorderLayout());
+
+        // Create input field
+        JPanel masterSearchInputPanel = new JPanel(new BorderLayout());
+        JPanel inputSearchFieldPanel = new JPanel();
+        inputSearchFieldPanel.setLayout(new BoxLayout(inputSearchFieldPanel, BoxLayout.Y_AXIS));
+
+        // Create prompt label
+        JLabel addSearchPromptLabel = new JLabel("Searching activities:");
+        masterSearchInputPanel.add(addSearchPromptLabel, BorderLayout.NORTH);
+
+        // Add padding to input panel
+        masterSearchInputPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // Create and add type search panel for input field
+        JPanel typeSearchPanel = new JPanel(new BorderLayout());
+        JLabel typeSearchLabel = new JLabel("Type:");
+        typeSearchLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
+        String[] searchOptions = {"", "Home", "School", "Other"};
+        typeSearchOptions = new JComboBox<>(searchOptions);
+        typeSearchOptions.setSelectedIndex(0);
+        typeSearchPanel.add(typeSearchLabel, BorderLayout.WEST);
+        typeSearchPanel.add(typeSearchOptions, BorderLayout.CENTER);
+        inputSearchFieldPanel.add(typeSearchPanel);
+        inputSearchFieldPanel.add(Box.createVerticalStrut(10));
+
+        // Create and add title panel for input field
+        JPanel titleSearchPanel = new JPanel(new BorderLayout());
+        JLabel titleSearchLabel = new JLabel("Title:");
+        titleSearchLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 5));
+        titleSearchField = new JTextField();
+        titleSearchPanel.add(titleSearchLabel, BorderLayout.WEST);
+        titleSearchPanel.add(titleSearchField, BorderLayout.CENTER);
+        inputSearchFieldPanel.add(titleSearchPanel);
+        inputSearchFieldPanel.add(Box.createVerticalStrut(10));
+
+        // Create and add start time panel for input field
+        JPanel startTimeSearchPanel = new JPanel(new GridLayout(2, 1));
+        JLabel startTimeSearchLabel = new JLabel("Starting time (year, month, day, hour, minute):");
+        startTimeSearchField = new JTextField();
+        startTimeSearchPanel.add(startTimeSearchLabel);
+        startTimeSearchPanel.add(startTimeSearchField);
+        inputSearchFieldPanel.add(startTimeSearchPanel);
+        inputSearchFieldPanel.add(Box.createVerticalStrut(10));
+
+
+        // Create and add end time panel for input field
+        JPanel endTimeSearchPanel = new JPanel(new GridLayout(2, 1));
+        JLabel endTimeSearchLabel = new JLabel("Ending time (year, month, day, hour, minute):");
+        endTimeSearchField = new JTextField();
+        endTimeSearchPanel.add(endTimeSearchLabel);
+        endTimeSearchPanel.add(endTimeSearchField);
+        inputSearchFieldPanel.add(endTimeSearchPanel);
+        inputSearchFieldPanel.add(Box.createVerticalStrut(10)); 
+        
+        // Add control panel
+        JPanel controlSearchPanel = new JPanel(new BorderLayout());
+        JButton resetSearchButton = new JButton("Reset");
+        JButton searchButton = new JButton("Search");
+        searchButton.addActionListener(new SearchButtonListener());
+        controlSearchPanel.setPreferredSize(new Dimension(120, 0));
+        resetSearchButton.addActionListener(new ResetSearchButtonListener());
+        Dimension buttonSize = new Dimension(80, 30);
+        resetSearchButton.setPreferredSize(buttonSize);
+        resetSearchButton.setMinimumSize(buttonSize);
+        resetSearchButton.setMaximumSize(buttonSize);
+        searchButton.setPreferredSize(buttonSize);
+        searchButton.setMinimumSize(buttonSize);
+        searchButton.setMaximumSize(buttonSize);
+        JPanel buttonSearchPanel = new JPanel();
+        buttonSearchPanel.setLayout(new BoxLayout(buttonSearchPanel, BoxLayout.Y_AXIS));
+        resetSearchButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        searchButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        buttonSearchPanel.add(Box.createVerticalGlue());
+        buttonSearchPanel.add(resetSearchButton);
+        buttonSearchPanel.add(Box.createVerticalStrut(40));
+        buttonSearchPanel.add(searchButton);
+        buttonSearchPanel.add(Box.createVerticalGlue());
+        controlSearchPanel.add(buttonSearchPanel, BorderLayout.CENTER);
+
+        // Add search result field
+        JLabel searchResultHeading = new JLabel("Search Results:");
+        searchResultField = new JTextArea();
+        searchResultField.setEditable(false);
+        JScrollPane scrolledSearchResultField = new JScrollPane(searchResultField);
+        scrolledSearchResultField.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrolledSearchResultField.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        resultsPanel.add(searchResultHeading, BorderLayout.NORTH);
+        resultsPanel.add(scrolledSearchResultField, BorderLayout.CENTER);
+
+        // Set border around edges
+        searchActivityInterface.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        masterSearchInputPanel.add(inputSearchFieldPanel, BorderLayout.CENTER);
+        topSearchPartition.add(masterSearchInputPanel, BorderLayout.CENTER);
+        topSearchPartition.add(controlSearchPanel, BorderLayout.EAST);
+        searchActivityInterface.add(topSearchPartition, BorderLayout.NORTH);
+        searchActivityInterface.add(resultsPanel, BorderLayout.CENTER);
     }
 
     private class ResetButtonListener implements ActionListener
@@ -372,6 +487,64 @@ public class UserInterface extends JFrame
             if (i == 2) locationPanel.setVisible(true);
             else locationPanel.setVisible(false);
             
+        }
+    }
+
+    private class ResetSearchButtonListener implements ActionListener
+    {
+        public void actionPerformed(ActionEvent e)
+        {
+            // Clears all fields and sets default indexes
+            typeSearchOptions.setSelectedIndex(0);
+            titleSearchField.setText("");
+            startTimeSearchField.setText("");
+            endTimeSearchField.setText(""); 
+        }
+    }
+
+    private class SearchButtonListener implements ActionListener
+    {
+        public void actionPerformed(ActionEvent e)
+        {
+            // Clear output
+            searchResultField.setText("");
+
+            // Get all field values
+            String searchType = String.valueOf(typeSearchOptions.getSelectedItem());
+            String searchTitle = titleSearchField.getText();
+            String searchStartTimeString = startTimeSearchField.getText();
+            String searchEndTimeString = endTimeSearchField.getText();
+
+            // Get times if applicable
+            Time startSearchTime = null; Time endSearchTime = null;
+            if (searchStartTimeString.isBlank() == false)
+            {
+                try
+                {
+                    startSearchTime = Time.getTime(searchStartTimeString);
+                }
+                catch (InvalidTimeException timeExceptionThrown)
+                {
+                    searchResultField.setText(timeExceptionThrown.getMessage());
+                    return;
+                }
+            }
+            if (searchEndTimeString.isBlank() == false)
+            {
+                try
+                {
+                    endSearchTime = Time.getTime(searchEndTimeString);
+                }
+                catch (InvalidTimeException timeExceptionThrown)
+                {
+                    searchResultField.setText(timeExceptionThrown.getMessage());
+                    return;
+                }
+            }
+
+            // Perform search
+            String searchResults = planner.search(searchType, searchTitle, startSearchTime, endSearchTime);
+            searchResultField.setText(searchResults);
         }
     }
 }

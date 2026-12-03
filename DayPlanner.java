@@ -71,18 +71,22 @@ public class DayPlanner
 
     /**
      * Performs a search on a specified activity array by calling the search wrapper functions and printing results that match the criteria.
-     * @param activityType as an int
+     * @param activityTypeString as a String
      * @param keywords as a String
      * @param searchStart as a Time
      * @param searchEnd as a Time
-     * @return A boolean value representing the result of the search
+     * @return A string value containing the results of the search
      */
-    public boolean search(int activityType, String keywords, Time searchStart, Time searchEnd)
+    public String search(String activityTypeString, String keywords, Time searchStart, Time searchEnd)
     {
-        boolean found = false;
+        StringBuilder results = new StringBuilder();
+        int activityType;
 
         // Set default activity type
-        if (activityType != HOME && activityType != SCHOOL && activityType != OTHER) activityType = -1;
+        if (activityTypeString.toLowerCase().equals("home")) activityType = HOME;
+        else if (activityTypeString.toLowerCase().equals("school")) activityType = SCHOOL;
+        else if (activityTypeString.toLowerCase().equals("other")) activityType = OTHER;
+        else activityType = -1;
 
         // If no keywords are presented, search all activities
         if (keywords.trim().isEmpty())
@@ -93,10 +97,8 @@ public class DayPlanner
                 // Print the activites that match the criteria
                 if (matchType(activity, activityType) && matchTimePeriod(activity.getStartTime(), activity.getEndTime(), searchStart, searchEnd))
                 {
-                    System.out.println(activity.toString());
-                    System.out.println(); // Add spacing between activites
-
-                    found = true; // Update whether an activity was found within the criteria
+                    results.append(activity);
+                    results.append("\n\n");
                 }
             }
         }
@@ -125,10 +127,8 @@ public class DayPlanner
                 }
                 else
                 {
-                    // Exit loop early if a keyword has no indices
-                    found = false;
                     indices.clear();
-                    return found;
+                    return "No activities were found.";
                 }
             }
             
@@ -138,15 +138,19 @@ public class DayPlanner
                 // Print the activites that match all the criteria
                 if (matchType(activities.get(i), activityType) && matchTimePeriod(activities.get(i).getStartTime(), activities.get(i).getEndTime(), searchStart, searchEnd))
                 {
-                    System.out.println(activities.get(i).toString());
-                    System.out.println(); // Add spacing between activites
-
-                    found = true; // Update whether an activity was found within the criteria
+                    results.append(activities.get(i));
+                    results.append("\n\n");
                 }
             }            
         }
 
-        return found;
+        // Check if any results were found
+        if (results.length() == 0)
+        {
+            return "No activities were found.";
+        }
+
+        return results.toString();
     }
 
     /**
