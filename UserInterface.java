@@ -10,6 +10,11 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.PrintWriter;
+import java.util.Scanner;
 import java.awt.event.ActionEvent;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -19,14 +24,16 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.awt.Component;
-
 import java.awt.CardLayout;
 
 public class UserInterface extends JFrame
 {
     // Dimensions in pixels
-    public static final int WIDTH = 600; // TODO: Change dimensions?
+    public static final int WIDTH = 600;
     public static final int HEIGHT = 500;
+
+    // File path
+    public final String filePath;
 
     // Interfaces
     private JPanel mainPanel;
@@ -58,17 +65,36 @@ public class UserInterface extends JFrame
     // TODO: For testing!!!
     public static void main(String[] args)
     {
-        UserInterface test = new UserInterface();
+        // Get file path
+        String filename = null;
+        if (args.length == 0) // No file path was entered
+        {
+            System.err.println("Error: Please specify a file for I/O.");
+            System.exit(1);
+        }
+        else
+        {
+            filename = args[0];
+        }
+
+        // Create the GUI
+        UserInterface graphicUserInterface = new UserInterface(filename);
     }
 
-    public UserInterface()
+    public UserInterface(String filename)
     {
         // Create JFrame with title
         super("DayPlanner");
         setSize(new Dimension(WIDTH, HEIGHT));
 
+        // Set file path
+        this.filePath = "data/" + filename + ".txt";
+
         // Initialize day planner
         planner = new DayPlanner();
+
+        // Load data
+        readFile();
 
         // Initalize interfaces
         cardLayout = new CardLayout();
@@ -124,13 +150,7 @@ public class UserInterface extends JFrame
                 cardLayout.show(mainPanel, "SEARCH");
             }
         });
-        quitChoice.addActionListener(new ActionListener()
-        {
-            public void actionPerformed(ActionEvent e)
-            {
-                System.exit(0); // Add File saving capabilities
-            }
-        });
+        quitChoice.addActionListener(new QuitButtonListener());
 
         // Add to menu and add to menubar
         topMenu.add(addChoice);
@@ -398,6 +418,75 @@ public class UserInterface extends JFrame
         topSearchPartition.add(controlSearchPanel, BorderLayout.EAST);
         searchActivityInterface.add(topSearchPartition, BorderLayout.NORTH);
         searchActivityInterface.add(resultsPanel, BorderLayout.CENTER);
+    }
+
+    private void readFile()
+    {
+        // Try to open file
+        Scanner fileReader = null;
+        try
+        {
+            fileReader = new Scanner(new FileInputStream(filePath));
+        }
+        catch (FileNotFoundException e){}
+
+        // Read input
+        if (fileReader != null)
+        {
+            while (fileReader.hasNextLine())
+            {
+                // Read all the lines for one object
+                String rawInput = fileReader.nextLine();
+                String line = null;
+                while (fileReader.hasNextLine())
+                {
+                    line = fileReader.nextLine();
+                    if(line.trim().isEmpty()) break;
+                    rawInput += line;
+                }
+
+                // Create object and add object
+                try
+                {
+                    planner.addActivity(Activity.parse(rawInput));
+
+                }
+                catch (InvalidActivityException e)
+                {
+                    // Catch exception for null activity
+                }
+            }
+            // Close file reader
+            fileReader.close();        
+        }
+    }
+
+    private void writeFile()
+    {
+        // Open file
+        PrintWriter fileOutput = null;
+        try
+        {
+            fileOutput = new PrintWriter(new FileOutputStream(filePath));
+        }
+        catch (FileNotFoundException e)
+        {
+            System.err.println("Error: A problem occured opening the file. Planner can not be saved.");
+            System.exit(1);
+        }
+
+        // Print each activity
+        fileOutput.print(planner.toSaveString());
+        fileOutput.close();
+    }
+
+    private class QuitButtonListener implements ActionListener
+    {
+        public void actionPerformed(ActionEvent e)
+        {
+            writeFile();
+            System.exit(0); // Add File saving capabilities
+        }
     }
 
     private class ResetButtonListener implements ActionListener

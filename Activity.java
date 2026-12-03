@@ -182,7 +182,7 @@ public abstract class Activity
      */
     public String toSaveString()
     {
-        return "title = \"" + title + "\"\nstart = \"" + startTime.toString() + "\"\nend = \"" + endTime.toString() + "\"\ncomment = \"" + comment + "\"" + "\n";
+        return "title = \"" + title + "\"\nstart = \"" + startTime + "\"\nend = \"" + endTime + "\"\ncomment = \"" + comment + "\"" + "\n";
     }
 
     /**
@@ -243,6 +243,6 @@ public abstract class Activity
     @Override 
     public String toString()
     {
-        return "Title: " + title + "\nStart Time: " + startTime.toString() + "\nEnd Time: " + endTime.toString() + "\nComment: " + comment;
+        return "Title: " + title + "\nStart Time: " + startTime + "\nEnd Time: " + endTime + "\nComment: " + comment;
     }
 }
