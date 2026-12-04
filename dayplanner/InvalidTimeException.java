@@ -1,3 +1,5 @@
+package dayplanner;
+
 /**
  * Represents an exception that is thrown when a time is created that is invalid.
  * @author Jamie Boseley

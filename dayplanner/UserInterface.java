@@ -1,3 +1,5 @@
+package dayplanner;
+
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -9,13 +11,11 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.GridLayout;
-import java.awt.event.ActionListener;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.PrintWriter;
 import java.util.Scanner;
-import java.awt.event.ActionEvent;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -24,8 +24,14 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import java.awt.Component;
-import java.awt.CardLayout;
+import java.awt.event.*;
 
+/**
+ * Provides the graphical user interface for the DayPlanner application. Allows activities to be added, searched, and saved.
+ * @author Jamie Boseley
+ * @since 2026-12-04
+ * @version 1.0 
+ */
 public class UserInterface extends JFrame
 {
     // Dimensions in pixels
@@ -62,25 +68,10 @@ public class UserInterface extends JFrame
     // Day Planner
     private DayPlanner planner;
     
-    // TODO: For testing!!!
-    public static void main(String[] args)
-    {
-        // Get file path
-        String filename = null;
-        if (args.length == 0) // No file path was entered
-        {
-            System.err.println("Error: Please specify a file for I/O.");
-            System.exit(1);
-        }
-        else
-        {
-            filename = args[0];
-        }
-
-        // Create the GUI
-        UserInterface graphicUserInterface = new UserInterface(filename);
-    }
-
+    /**
+     * Constructs the GUI with welcome, add activity, and search activity interfaces.
+     * @param filename as a String
+     */
     public UserInterface(String filename)
     {
         // Create JFrame with title
@@ -89,6 +80,9 @@ public class UserInterface extends JFrame
 
         // Set file path
         this.filePath = "data/" + filename + ".txt";
+    
+        // Create window listener
+        addWindowListener(new SaveOnExitListener());
 
         // Initialize day planner
         planner = new DayPlanner();
@@ -126,6 +120,9 @@ public class UserInterface extends JFrame
         setVisible(true);
     }
 
+    /**
+     * Creates menu bar for the JFrame in GUI.
+     */
     private void addMenuBar()
     {
         // Create menu & menu items
@@ -138,6 +135,7 @@ public class UserInterface extends JFrame
         // Create action listeners
         addChoice.addActionListener(new ActionListener()
         {
+            @Override
             public void actionPerformed(ActionEvent e)
             {
                 cardLayout.show(mainPanel, "ADD");
@@ -145,6 +143,7 @@ public class UserInterface extends JFrame
         });
         searchChoice.addActionListener(new ActionListener()
         {
+            @Override
             public void actionPerformed(ActionEvent e)
             {
                 cardLayout.show(mainPanel, "SEARCH");
@@ -162,6 +161,9 @@ public class UserInterface extends JFrame
         setJMenuBar(topMenuBar);
     }
 
+    /**
+     * Creates the welcome interface for the GUI.
+     */
     private void createInitalInterface()
     {
         // Add padding to sides
@@ -187,6 +189,9 @@ public class UserInterface extends JFrame
         initialInterface.add(landingMessage, BorderLayout.CENTER);
     }
 
+    /**
+     * Creates the add interface for the GUI.
+     */
     private void createAddInterface()
     {
         // Parition top and bottom halves
@@ -230,7 +235,7 @@ public class UserInterface extends JFrame
 
         // Create and add start time panel for input field
         JPanel startTimePanel = new JPanel(new GridLayout(2, 1));
-        JLabel startTimeLabel = new JLabel("Starting time (year, month, day, hour, minute):");
+        JLabel startTimeLabel = new JLabel("Starting time (year/month/day, hour:minute):");
         startTimeField = new JTextField();
         startTimePanel.add(startTimeLabel);
         startTimePanel.add(startTimeField);
@@ -240,7 +245,7 @@ public class UserInterface extends JFrame
 
         // Create and add end time panel for input field
         JPanel endTimePanel = new JPanel(new GridLayout(2, 1));
-        JLabel endTimeLabel = new JLabel("Ending time (year, month, day, hour, minute):");
+        JLabel endTimeLabel = new JLabel("Ending time (year/month/day, hour:minute):");
         endTimeField = new JTextField();
         endTimePanel.add(endTimeLabel);
         endTimePanel.add(endTimeField);
@@ -316,6 +321,9 @@ public class UserInterface extends JFrame
         addActivityInterface.add(outputPanel, BorderLayout.CENTER);
     }
 
+    /**
+     * Creates the search interface for the GUI.
+     */
     private void createSearchInterface()
     {
         // Parition top and bottom halves
@@ -358,7 +366,7 @@ public class UserInterface extends JFrame
 
         // Create and add start time panel for input field
         JPanel startTimeSearchPanel = new JPanel(new GridLayout(2, 1));
-        JLabel startTimeSearchLabel = new JLabel("Starting time (year, month, day, hour, minute):");
+        JLabel startTimeSearchLabel = new JLabel("Starting time (year/month/day, hour:minute):");
         startTimeSearchField = new JTextField();
         startTimeSearchPanel.add(startTimeSearchLabel);
         startTimeSearchPanel.add(startTimeSearchField);
@@ -368,7 +376,7 @@ public class UserInterface extends JFrame
 
         // Create and add end time panel for input field
         JPanel endTimeSearchPanel = new JPanel(new GridLayout(2, 1));
-        JLabel endTimeSearchLabel = new JLabel("Ending time (year, month, day, hour, minute):");
+        JLabel endTimeSearchLabel = new JLabel("Ending time (year/month/day, hour:minute):");
         endTimeSearchField = new JTextField();
         endTimeSearchPanel.add(endTimeSearchLabel);
         endTimeSearchPanel.add(endTimeSearchField);
@@ -420,6 +428,9 @@ public class UserInterface extends JFrame
         searchActivityInterface.add(resultsPanel, BorderLayout.CENTER);
     }
 
+    /**
+     * Reads the file provided in the command line and loads exisiting activities into DayPlanner.
+     */
     private void readFile()
     {
         // Try to open file
@@ -461,6 +472,9 @@ public class UserInterface extends JFrame
         }
     }
 
+    /**
+     * Writes the current contents of the DayPlanner to the provided filename.
+     */
     private void writeFile()
     {
         // Open file
@@ -480,17 +494,50 @@ public class UserInterface extends JFrame
         fileOutput.close();
     }
 
-    private class QuitButtonListener implements ActionListener
+    /**
+     * Handles clicks on the exit button by saving DayPlanner to file before exit.
+     */
+    private class SaveOnExitListener extends WindowAdapter
     {
-        public void actionPerformed(ActionEvent e)
+        /**
+         * Saves contents of DayPlanner to file before exiting.
+         * @param e as a WindowEvent
+         */
+        @Override 
+        public void windowClosing(WindowEvent e)
         {
             writeFile();
-            System.exit(0); // Add File saving capabilities
+            System.exit(0);
         }
     }
 
+    /**
+     * Handles clicks on the quit button in commands menu by saving DayPlanner to file before exit.
+     */
+    private class QuitButtonListener implements ActionListener
+    {
+        /**
+         * Saves contents of DayPlanner to file before exiting.
+         * @param e as an ActionEvent
+         */
+        @Override 
+        public void actionPerformed(ActionEvent e)
+        {
+            writeFile();
+            System.exit(0);
+        }
+    }
+
+    /**
+     * Handles clicks on the reset button while an activity is being created.
+     */
     private class ResetButtonListener implements ActionListener
     {
+        /**
+         * Clears all fields on the interfaces and sets combo boxes to default index.
+         * @param e as an ActionEvent
+         */
+        @Override 
         public void actionPerformed(ActionEvent e)
         {
             // Clears all fields and sets default indexes
@@ -500,11 +547,20 @@ public class UserInterface extends JFrame
             endTimeField.setText("");
             commentField.setText("");
             locationField.setText("");
+            outputField.setText("");
         }
     }
 
+    /**
+     * Handles clicks on the add button while an activity is being created.
+     */
     private class AddButtonListener implements ActionListener
     {
+        /**
+         * Attempts to create an activity and add it to day planner. Errors are written to the output field.
+         * @param e as an ActionEvent
+         */
+        @Override 
         public void actionPerformed(ActionEvent e)
         {
             // Clear output
@@ -566,8 +622,16 @@ public class UserInterface extends JFrame
         }
     }
 
+    /**
+     * Handles when an option is selected in the type combo box.
+     */
     private class TypeListener implements ActionListener
     {
+        /**
+         * Sets the location field visible if the activity type is other. Otherwise make invisible.
+         * @param e as an ActionEvent
+         */
+        @Override 
         public void actionPerformed(ActionEvent e)
         {
             // Check whether other location is selected
@@ -579,8 +643,16 @@ public class UserInterface extends JFrame
         }
     }
 
+    /**
+     * Handles when reset button is clicked when search is being made.
+     */
     private class ResetSearchButtonListener implements ActionListener
     {
+        /**
+         * Clears all fields on the interfaces and sets combo boxes to default index.
+         * @param e as an ActionEvent
+         */
+        @Override 
         public void actionPerformed(ActionEvent e)
         {
             // Clears all fields and sets default indexes
@@ -588,11 +660,20 @@ public class UserInterface extends JFrame
             titleSearchField.setText("");
             startTimeSearchField.setText("");
             endTimeSearchField.setText(""); 
+            searchResultField.setText("");
         }
     }
 
+    /**
+     * Handles when the search button is clicked in the search interface
+     */
     private class SearchButtonListener implements ActionListener
     {
+        /**
+         * Performs search on DayPlanner with given input from fields and displays results. Error messages are also displayed in the output field.
+         * @param e as an ActionEvent
+         */
+        @Override 
         public void actionPerformed(ActionEvent e)
         {
             // Clear output
@@ -627,6 +708,16 @@ public class UserInterface extends JFrame
                 catch (InvalidTimeException timeExceptionThrown)
                 {
                     searchResultField.setText(timeExceptionThrown.getMessage());
+                    return;
+                }
+            }
+
+            // Compare start and end times
+            if (startSearchTime != null && endSearchTime != null)
+            {
+                if (startSearchTime.compareTo(endSearchTime) >= 0)
+                {
+                    searchResultField.setText("Search start time must be before search end time.");
                     return;
                 }
             }

@@ -1,3 +1,5 @@
+package dayplanner;
+
 /**
  * Represents an activity that is completed at various locations. Tracks title, start times, end times, comments, and locations for each activity.
  * @author Jamie Boseley
@@ -23,13 +25,23 @@ public class OtherActivity extends Activity
     }
 
     /**
+     * Constructs an other activity from another other activity.
+     * @param otherOtherActivity as an OtherActivity
+     */
+    public OtherActivity(OtherActivity otherOtherActivity) throws InvalidActivityException
+    {
+        super(otherOtherActivity);
+        this.location = otherOtherActivity.location;
+    }
+
+    /**
      * Sets the location of an activity.
      * @param location as a String
      */  
     public void setLocation(String location) throws InvalidActivityException
     {
         if (location == null || location.isBlank()) throw new InvalidActivityException("Location must be provided for an activity.");
-        else this.location = location;
+        else this.location = location.trim();
     }
     
     /**

@@ -1,10 +1,12 @@
+package dayplanner;
+
 /**
  * Represents a time containing the year, month, day, hour, and minute. Checks if times are valid according to leap years and days of the month.
  * @author Jamie Boseley
  * @since 2026-11-28
  * @version 2.0 
  */
-public class Time
+public class Time implements Comparable
 {
     private int year;
     private int month;
@@ -221,17 +223,33 @@ public class Time
 
     /**
      * Compares two times to see which is before the other
-     * @param other as a Time
+     * @param other as an Object
      * @return A integer signfying the difference between the two times.
      */
-    public int compareTo(Time other)
+    @Override
+    public int compareTo(Object other) throws ClassCastException, NullPointerException
     {
+        // Check if object is null
+        if (other == null)
+        {
+            throw new NullPointerException("Time can not be compared with a NULL time.");
+        }
+
+        // Check if object is compatible for downcasting
+        if (!(other instanceof Time))
+        {
+            throw new ClassCastException("Time can not be compared with an object that is not a Time.");
+        }
+
+        // Downcast
+        Time otherTime = (Time)other;
+
         // Compare year first then move down the list to minute if all other are equal
-        if (year != other.year) return year - other.year;
-        else if (month != other.month) return month - other.month;
-        else if (day != other.day) return day - other.day;
-        else if (hour != other.hour) return hour - other.hour;
-        else return minute - other.minute;
+        if (year != otherTime.year) return year - otherTime.year;
+        else if (month != otherTime.month) return month - otherTime.month;
+        else if (day != otherTime.day) return day - otherTime.day;
+        else if (hour != otherTime.hour) return hour - otherTime.hour;
+        else return minute - otherTime.minute;
     }
 
     /** 
@@ -240,6 +258,7 @@ public class Time
      * @param otherObject as an Object
      * @return A boolean value signifying if the two times are equal
      */
+    @Override
     public boolean equals(Object otherObject)
     {
         // Properly overrides equals method
@@ -261,7 +280,8 @@ public class Time
      */    
     public static Time parse(String inputString) throws InvalidTimeException
     {
-        if (inputString == null) return null;
+        // Check for null string
+        if (inputString == null) throw new InvalidTimeException("Time string cannot be NULL.");
 
         // Split the date and time
         String[] dateTime = inputString.split(",");
@@ -284,9 +304,16 @@ public class Time
         return new Time(year, month, day, hour, minute);
     }
 
-    // TODO: Add header & check 
+    /** 
+     * Gets a time object from user input string.
+     * @param timeString as a String
+     * @return A new initialized Time object
+     */   
     public static Time getTime(String timeString) throws InvalidTimeException
     {
+        // Chech for null string
+        if (timeString == null) throw new InvalidTimeException("Time string cannot be NULL.");
+
         // Split date and time
         String[] timeSplit = timeString.split(",");
         if (timeSplit.length != 2)
@@ -308,11 +335,11 @@ public class Time
         int year; int month; int day; int hour; int minute;
         if (dateSplit[0].trim().matches("[0-9]+") && dateSplit[1].trim().matches("[0-9]+") && dateSplit[2].trim().matches("[0-9]+") && hmSplit[0].trim().matches("[0-9]+") && hmSplit[1].trim().matches("[0-9]+"))
         {
-            year = Integer.parseInt(dateSplit[0]);
-            month = Integer.parseInt(dateSplit[1]);
-            day = Integer.parseInt(dateSplit[2]);
-            hour = Integer.parseInt(hmSplit[0]);
-            minute = Integer.parseInt(hmSplit[1]);
+            year = Integer.parseInt(dateSplit[0].trim());
+            month = Integer.parseInt(dateSplit[1].trim());
+            day = Integer.parseInt(dateSplit[2].trim());
+            hour = Integer.parseInt(hmSplit[0].trim());
+            minute = Integer.parseInt(hmSplit[1].trim());
         }
         else
         {
@@ -330,6 +357,7 @@ public class Time
      * Converts a time to a formatted string
      * @return A String containing the formatted time
      */
+    @Override
     public String toString()
     {
         return String.format("%04d/%02d/%02d, %02d:%02d", year, month, day, hour, minute);

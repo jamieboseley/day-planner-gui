@@ -1,3 +1,5 @@
+package dayplanner;
+
 import java.util.ArrayList;
 
 /**
@@ -31,9 +33,20 @@ public abstract class Activity
             this.startTime = new Time(startTime);
             this.endTime = new Time(endTime);
 
-            if (this.startTime.compareTo(this.endTime) > 0)
+            try
             {
-                throw new InvalidTimeException("Start time must precede end time.");
+                if (this.startTime.compareTo(this.endTime) > 0)
+                {
+                    throw new InvalidActivityException("Start time must precede end time.");
+                }
+            }   
+            catch (ClassCastException e)
+            {
+                throw new InvalidActivityException(e.getMessage());
+            }
+            catch (NullPointerException e)
+            {
+                throw new InvalidActivityException(e.getMessage());
             }
         }
         catch (InvalidTimeException e)
@@ -45,6 +58,31 @@ public abstract class Activity
         setComment(comment);
     }
 
+    /**
+     * Constructs an activity from another activity.
+     * @param otherActivity as an Activity
+     */
+    public Activity(Activity otherActivity) throws InvalidActivityException
+    {
+        // Check for null
+        if (otherActivity == null) throw new InvalidActivityException("Cannot copy a null activity.");
+
+        // Set title
+        this.title = otherActivity.title;
+
+        // Attempt to set time
+        try
+        {
+            this.startTime = new Time(otherActivity.startTime);
+            this.endTime = new Time(otherActivity.endTime);
+        }
+        catch (InvalidTimeException e)
+        {
+            throw new InvalidActivityException(e.getMessage());
+        }
+
+        this.comment = otherActivity.comment;
+    }
 
     /**
      * Sets the title of an activity.
@@ -228,7 +266,7 @@ public abstract class Activity
             throw new InvalidActivityException(e.getMessage());
         }
 
-        // Create activity // TODO: Update parse section with exception changes
+        // Create activity
         if (properties.get(0).equals("home")) return new HomeActivity(title, startTime, endTime, comment);
         else if (properties.get(0).equals("school")) return new SchoolActivity(title, startTime, endTime, comment);
         else if (properties.get(0).equals("other")) return new OtherActivity(title, startTime, endTime, comment, properties.get(5));

@@ -1,3 +1,5 @@
+package dayplanner;
+
 /**
  * Represents an exception that is thrown when an activity is created with invalid parameters.
  * @author Jamie Boseley

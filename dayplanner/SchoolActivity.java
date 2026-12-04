@@ -1,3 +1,5 @@
+package dayplanner;
+
 /**
  * Represents an activity that is completed at school. Tracks title, start times, end times, and comments for each activity.
  * @author Jamie Boseley
@@ -19,21 +21,13 @@ public class SchoolActivity extends Activity
         super(title, startTime, endTime, comment);
     }
 
-    /** 
-     * Checks if two school activities are equal.
-     * @param otherObject as an Object
-     * @return A boolean signifying whether the two school activities are equal
+    /**
+     * Constructs a school activity from another school activity.
+     * @param otherSchoolActivity as a SchoolActivity
      */
-    @Override     
-    public boolean equals(Object otherObject)
+    public SchoolActivity(SchoolActivity otherSchoolActivity) throws InvalidActivityException
     {
-        if (otherObject == null) return false;
-        else if (getClass() != otherObject.getClass()) return false;
-        else
-        {
-            SchoolActivity otherSchoolActivity = (SchoolActivity)otherObject;
-            return super.equals(otherSchoolActivity);
-        }
+        super(otherSchoolActivity);
     }
 
     /**

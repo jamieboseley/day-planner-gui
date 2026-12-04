@@ -1,3 +1,5 @@
+package dayplanner;
+
 /**
  * Represents an activity that is completed at home. Tracks title, start times, end times, and comments for each activity.
  * @author Jamie Boseley
@@ -18,21 +20,13 @@ public class HomeActivity extends Activity
         super(title, startTime, endTime, comment);
     }
 
-    /** 
-     * Checks if two home activities are equal.
-     * @param otherObject as an Object
-     * @return A boolean signifying whether the two home activities are equal
+    /**
+     * Constructs a home activity from another home activity.
+     * @param otherHomeActivity as a HomeActivity
      */
-    @Override 
-    public boolean equals(Object otherObject)
+    public HomeActivity(HomeActivity otherHomeActivity) throws InvalidActivityException
     {
-        if (otherObject == null) return false;
-        else if (getClass() != otherObject.getClass()) return false;
-        else
-        {
-            HomeActivity otherHomeActivity = (HomeActivity)otherObject;
-            return super.equals(otherHomeActivity);
-        }
+        super(otherHomeActivity);
     }
 
     /**

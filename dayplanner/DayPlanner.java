@@ -1,3 +1,5 @@
+package dayplanner;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -36,9 +38,25 @@ public class DayPlanner
     {
         if (activityToAdd == null) throw new InvalidActivityException("Activity must not be null in the DayPlanner.");
 
-        // Insert into array list
-        activities.add(activityToAdd);
-        addKeywords(activityToAdd.getTitle(), count++);
+        // Creates copy of activity to store
+        Activity newActivity;
+
+        if (activityToAdd instanceof HomeActivity)
+        {
+            newActivity = new HomeActivity((HomeActivity)activityToAdd);
+        }
+        else if (activityToAdd instanceof SchoolActivity)
+        {
+            newActivity = new SchoolActivity((SchoolActivity)activityToAdd);
+        }
+        else
+        {
+            newActivity = new OtherActivity((OtherActivity)activityToAdd);
+        }
+
+        // Adds activity and keywords
+        activities.add(newActivity);
+        addKeywords(newActivity.getTitle(), count++);
     }
 
     /**
@@ -211,10 +229,7 @@ public class DayPlanner
         // Iterate through each activity to convert it to a string
         for (Activity activity : activities)
         {
-            // Cast and convert to string
-            if (activity instanceof HomeActivity) output = output + ((HomeActivity)activity).toSaveString() + "\n";
-            else if (activity instanceof SchoolActivity) output = output + ((SchoolActivity)activity).toSaveString() + "\n";
-            else output = output + ((OtherActivity)activity).toSaveString() + "\n";
+            output = output + activity.toSaveString() + "\n";
         }
 
         return output;
